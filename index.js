@@ -63,12 +63,18 @@ async function startBot() {
     sock.ev.on('messages.upsert', async ({ messages }) => {
         const msg = messages[0];
         if (!msg.message || msg.key.fromMe) return;
+const from = msg.key.remoteJid;
 
-        const from = msg.key.remoteJid;
         const isGroup = from.endsWith('@g.us');
-        const sender = isGroup ? msg.key.participant : from;
-        const senderNumber = sender.split('@')[0];
-        const isOwner = senderNumber === OWNER_NUMBER;
+        const sender = isGroup ? (msg.key.participant || msg.key.remoteJid) : from;
+
+        const senderNumber = (sender || '').split('@')[0].split(':')[0];
+
+        console.log(`[DEBUG] Sender Asli: ${sender} | Terbaca: ${senderNumber} | OWNER_NUMBER: ${OWNER_NUMBER}`);
+
+        const OWNER_LIST = [OWNER_NUMBER.replace(/[^0-9]/g, ''), '70017345429738']; // Ganti angka kedua dengan angka 'Terbaca:' dari Console
+
+const isOwner = OWNER_LIST.includes(senderNumber) || msg.key.fromMe;
 
         const body = msg.message.conversation ||
                      msg.message.extendedTextMessage?.text ||
@@ -111,12 +117,48 @@ async function startBot() {
             case `${PREFIX}list`:
             case `${PREFIX}katalog`: {
                 if (db.products.length === 0) return reply('Maaf, katalog produk saat ini masih kosong.');
-                let teks = `🛍️ *KATALOG ${STORE_NAME}*\n\n`;
-                db.products.forEach((p, i) => {
-                    teks += `${i + 1}. *${p.key}*\n`;
+
+                const now = new Date();
+                const jam = now.toLocaleTimeString('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).replace(/\./g, ':');
+
+                const tanggal = now.toLocaleDateString('id-ID', {
+                    timeZone: 'Asia/Makassar',
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
                 });
-                teks += `\n_Ketik nama produk di atas untuk melihat daftar harga._`;
-                reply(teks);
+
+                const userTag = senderNumber;
+
+                let teks = `🍓 ⁺˖ *${STORE_NAME}* ˖⁺ 🍰\n`;
+                teks += `   ╰─ _sweet & trusted store_ ─╯\n\n`;
+                teks += `╭──・ ₊˚ *user* : @${userTag}\n`;
+                teks += `│ 🧁 *time* : ${jam} WITA\n`;
+                teks += `╰ 🍓 *date* : ${tanggal}\n\n`;
+                teks += `Haii! Selamat datang di menu *${STORE_NAME}* 🎀\n`;
+                teks += `Silakan pilih *snack / item* yang kamu mau yaa:\n\n`;
+                teks += `╭─── ⋆˚✿ *MENU KATALOG* ✿˚⋆ ───\n`;
+
+                const sortedProducts = [...db.products].sort((a, b) => a.key.localeCompare(b.key));
+                sortedProducts.forEach((p) => {
+                    teks += `│ 🍰 ₊˚ ${p.key}\n`;
+                });
+
+                teks += `╰────────────────────\n\n`;
+                teks += `˖⁺ 💌 *Cara order:* ketik nama item di atas.\n`;
+                teks += `˖⁺ 💳 Ketik *payment* untuk bayar.`;
+
+                await sock.sendMessage(from, {
+                    text: teks,
+                    mentions: [sender]
+                }, { quoted: msg });
                 break;
             }
 
