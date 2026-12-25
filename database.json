@@ -1,0 +1,10 @@
+{
+  "products": [
+    {
+      "key": "contoh produk",
+      "respon": "✨ *CONTOH PRODUK*\n- Paket A : Rp10.000\n- Paket B : Rp20.000\n\nKetik *.payment* untuk melakukan pembayaran."
+    }
+  ],
+  "payment": "💳 *METODE PEMBAYARAN*\n\n• DANA : 083183686648 (A/N Felicia Winnie)\n• GOPAY : 083183094168\n• Seabank : 901496608956\n\nSilakan kirim bukti transfer setelah membayar.",
+  "qris": ""
+}
